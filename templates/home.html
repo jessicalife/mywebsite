@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Good {{ greeting }}, Jessica 👋</h1>
+    <p>Here's your life dashboard for today.</p>
+</div>
+
+<div class="card-grid card-grid-3">
+    
+    <!-- Historical Event Navigator -->
+    <div class="card animate-in" style="animation-delay: 0.05s">
+        <div class="card-header">
+            <h2>📜 This Day in History</h2>
+        </div>
+        {% if current_event %}
+        <div class="event-navigator">
+            {% if prev_index != None %}
+            <a href="?event_index={{ prev_index }}" class="nav-btn" title="Previous">←</a>
+            {% else %}
+            <button class="nav-btn" disabled>←</button>
+            {% endif %}
+
+            <div class="event-display">
+                <div class="event-year">{{ current_event.year }}</div>
+                <div class="event-date">{{ current_event.date }}</div>
+                <div class="event-text">{{ current_event.event }}</div>
+                <div class="event-counter">
+                    {{ current_index|add:"1" }} of {{ total_events }}
+                </div>
+            </div>
+
+            {% if next_index != None %}
+            <a href="?event_index={{ next_index }}" class="nav-btn" title="Next">→</a>
+            {% else %}
+            <button class="nav-btn" disabled>→</button>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📜</div>
+            <h3>No Events Yet</h3>
+            <p>Historical events will appear here once added.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Focus Today Preview -->
+    <div class="card animate-in" style="animation-delay: 0.1s">
+        <div class="card-header">
+            <h2>🎯 Focus Today</h2>
+            <a href="{% url 'focus_list' %}" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        {% if focus_items %}
+        <div>
+            {% for item in focus_items %}
+            <div class="focus-item" style="padding: 12px 0; {% if not forloop.last %}border-bottom: 1px solid var(--color-border);{% endif %}">
+                <div class="focus-item-header">
+                    <span class="focus-item-title">{{ item.title }}</span>
+                    <span class="badge badge-pending">{{ item.completion_percentage }}%</span>
+                </div>
+                <div class="check-grid">
+                    {% for check in item.checks.all %}
+                    <div class="check-day {% if check.is_checked %}checked{% endif %}" title="Day {{ check.day_number }}">
+                        {{ check.day_number }}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="progress-bar" style="margin-top: 8px;">
+                    <div class="progress-bar-fill" style="width: {{ item.completion_percentage }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🎯</div>
+            <h3>No Focus Items</h3>
+            <p>Create your first focus item to start tracking habits.</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Movie of the Day -->
+    <div class="card animate-in" style="animation-delay: 0.15s">
+        <div class="card-header">
+            <h2>🎬 Movie of the Day</h2>
+            <a href="{% url 'movie_list' %}" class="btn btn-secondary btn-sm">All Movies</a>
+        </div>
+        <div class="tmdb-placeholder">
+            <h3>🍿 Coming Soon</h3>
+            <p>Movie of the Day will be fetched from TMDB API</p>
+            <div class="tmdb-api-hook">
+                API Hook: GET /trending/movie/day<br>
+                → Set TMDB_API_KEY in settings.py<br>
+                → Uncomment fetch logic in movies/views.py
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Sports Shortcuts (Second Row) -->
+{% if sports_links %}
+<div class="section" style="margin-top: 24px;">
+    <div class="section-title">⚡ Quick Links</div>
+    <div class="card">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            {% for link in sports_links %}
+            <a href="{{ link.url }}" target="_blank" rel="noopener" class="sports-link">
+                <span class="sports-link-icon">🔗</span>
+                <span>{{ link.title }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block extra_head %}
+<script>
+    // Add a greeting based on time of day (handled server-side for initial render)
+    document.addEventListener('DOMContentLoaded', function() {
+        // Future: Any dynamic home page initialization
+    });
+</script>
+{% endblock %}

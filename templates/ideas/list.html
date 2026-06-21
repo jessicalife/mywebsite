@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>💡 Ideas</h1>
+    <p>Capture thoughts before they slip away. Your personal idea inbox.</p>
+</div>
+
+<!-- Add Idea -->
+<div class="card section">
+    <form method="POST" action="{% url 'idea_create' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <input type="text" name="content" class="input" placeholder="What's your idea? (e.g., Start a podcast about design...)" required autofocus>
+            <button type="submit" class="btn btn-primary">Capture</button>
+        </div>
+    </form>
+</div>
+
+<div class="card-grid" style="grid-template-columns: 1fr 1fr;">
+    
+    <!-- Open Ideas -->
+    <div>
+        <div class="section-title">📥 Open Ideas</div>
+        {% if ideas_open %}
+        <div class="card" style="padding: 0; overflow: hidden;">
+            {% for idea in ideas_open %}
+            <div class="idea-item">
+                <div class="idea-content">{{ idea.content }}</div>
+                <div class="idea-actions">
+                    <form method="POST" action="{% url 'idea_toggle_status' idea.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-secondary" title="Archive">📦</button>
+                    </form>
+                    <form method="POST" action="{% url 'idea_delete' idea.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-secondary" 
+                                onclick="return confirm('Delete this idea?')" 
+                                style="color: var(--color-danger);" title="Delete">🗑</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="list-empty">
+                <p>No open ideas. Capture one above!</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Archived Ideas -->
+    <div>
+        <div class="section-title">📦 Archived</div>
+        {% if ideas_archived %}
+        <div class="card" style="padding: 0; overflow: hidden;">
+            {% for idea in ideas_archived %}
+            <div class="idea-item" style="opacity: 0.7;">
+                <div class="idea-content">{{ idea.content }}</div>
+                <div class="idea-actions">
+                    <form method="POST" action="{% url 'idea_toggle_status' idea.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-secondary" title="Reopen">📂</button>
+                    </form>
+                    <form method="POST" action="{% url 'idea_delete' idea.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-secondary" 
+                                onclick="return confirm('Delete this idea?')" 
+                                style="color: var(--color-danger);" title="Delete">🗑</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="list-empty">
+                <p>Nothing archived yet.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+</div>
+{% endblock %}

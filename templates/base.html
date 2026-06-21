@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeHub — Personal Life OS</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                Life<span class="dot">•</span>Hub
+            </div>
+            
+            <nav>
+                <ul class="sidebar-nav">
+                    <li>
+                        <a href="{% url 'home' %}" class="{% if active_page == 'home' %}active{% endif %}">
+                            <span class="nav-icon">🏠</span>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'focus_list' %}" class="{% if active_page == 'focus' %}active{% endif %}">
+                            <span class="nav-icon">🎯</span>
+                            <span>Focus Today</span>
+                        </a>
+                    </li>
+                    
+                    <li class="sidebar-section">Track</li>
+                    
+                    <li>
+                        <a href="{% url 'list_index' %}" class="{% if active_page == 'lists' %}active{% endif %}">
+                            <span class="nav-icon">📋</span>
+                            <span>Lists</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'movie_list' %}" class="{% if active_page == 'movies' %}active{% endif %}">
+                            <span class="nav-icon">🎬</span>
+                            <span>Movies</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'sports_list' %}" class="{% if active_page == 'sports' %}active{% endif %}">
+                            <span class="nav-icon">⚽</span>
+                            <span>Sports</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'idea_list' %}" class="{% if active_page == 'ideas' %}active{% endif %}">
+                            <span class="nav-icon">💡</span>
+                            <span>Ideas</span>
+                        </a>
+                    </li>
+                    
+                    <li class="sidebar-section">Archive</li>
+                    
+                    <li>
+                        <a href="{% url 'history_list' %}" class="{% if active_page == 'history' %}active{% endif %}">
+                            <span class="nav-icon">📜</span>
+                            <span>History</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                LifeHub v1.0
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="message message-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <script>
+        // CSRF token helper for AJAX requests
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        }
+        
+        // Helper for AJAX POST requests
+        async function ajaxPost(url, data = {}) {
+            const formData = new FormData();
+            for (const [key, value] of Object.entries(data)) {
+                formData.append(key, value);
+            }
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                },
+                body: formData,
+            });
+            return response.json();
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

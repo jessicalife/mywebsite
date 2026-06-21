@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📜 History</h1>
+    <p>Historical events and completed focus items.</p>
+</div>
+
+<!-- Add New Event -->
+<div class="card section">
+    <div class="card-header">
+        <h3>Add Historical Event</h3>
+    </div>
+    <form method="POST" action="{% url 'history_create' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <input type="number" name="year" class="input" placeholder="Year (e.g., 1969)" required style="max-width: 120px;">
+            <input type="text" name="date" class="input" placeholder="Date (e.g., July 20)" required style="max-width: 180px;">
+            <input type="text" name="event" class="input" placeholder="What happened?" required>
+            <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+    </form>
+</div>
+
+<!-- Events List -->
+{% if events %}
+<div style="display: flex; flex-direction: column; gap: 12px;">
+    {% for event in events %}
+    <div class="card animate-in" style="animation-delay: {{ forloop.counter0 }}0ms">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <div style="display: flex; gap: 16px; align-items: baseline;">
+                <span style="font-size: 24px; font-weight: 700; color: var(--color-accent); min-width: 60px;">{{ event.year }}</span>
+                <div>
+                    <div style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 4px;">{{ event.date }}</div>
+                    <div style="font-size: 16px;">{{ event.event }}</div>
+                    {% if event.source != 'manual' %}
+                    <span class="badge badge-{{ event.source }}" style="margin-top: 6px; font-size: 10px;">{{ event.source }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <span style="font-size: 12px; color: var(--color-text-tertiary);">{{ event.created_at|date:"M d, Y" }}</span>
+                <form method="POST" action="{% url 'history_delete' event.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-secondary" 
+                            onclick="return confirm('Delete this event?')" style="color: var(--color-danger);">🗑</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">📜</div>
+    <h3>No Events Yet</h3>
+    <p>Add your first historical event above, or complete a focus item to automatically create one.</p>
+</div>
+{% endif %}
+{% endblock %}

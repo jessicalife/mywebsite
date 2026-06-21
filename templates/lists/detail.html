@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div style="display: flex; align-items: center; gap: 16px;">
+        <a href="{% url 'list_index' %}" style="color: var(--color-text-secondary); font-size: 24px;">←</a>
+        <h1>{{ list.title }}</h1>
+        <span style="color: var(--color-text-secondary); font-size: 14px;">
+            {{ list.done_count }}/{{ list.item_count }} done
+        </span>
+    </div>
+</div>
+
+<!-- Add Item -->
+<div class="card section">
+    <form method="POST" action="{% url 'list_item_create' list.id %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <input type="text" name="content" class="input" placeholder="Add a new item..." required autofocus>
+            <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+    </form>
+</div>
+
+<!-- Items -->
+<div class="card">
+    {% if items %}
+    <div>
+        {% for item in items %}
+        <div class="list-item">
+            <button 
+                class="list-item-checkbox {% if item.is_done %}done{% endif %}"
+                onclick="toggleItem({{ item.id }}, this)"
+                title="{% if item.is_done %}Mark undone{% else %}Mark done{% endif %}"
+            >
+                {% if item.is_done %}✓{% endif %}
+            </button>
+            <span class="list-item-content {% if item.is_done %}done{% endif %}">
+                {{ item.content }}
+            </span>
+            <form method="POST" action="{% url 'list_item_delete' item.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-icon" title="Delete" style="font-size: 14px; opacity: 0.5;">🗑</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="list-empty">
+        <div class="list-empty-icon">✏️</div>
+        <p>No items yet. Add your first item above.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Delete List -->
+<form method="POST" action="{% url 'list_delete' list.id %}" style="margin-top: 24px; text-align: right;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-sm" 
+            onclick="return confirm('Delete the entire list &quot;{{ list.title }}&quot;? This cannot be undone.')">
+        Delete List
+    </button>
+</form>
+
+{% csrf_token %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function toggleItem(itemId, button) {
+    try {
+        const response = await fetch(
+            `/lists/item/${itemId}/toggle/`,
+            {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/json',
+                },
+            }
+        );
+        const data = await response.json();
+        
+        if (data.success) {
+            const contentSpan = button.nextElementSibling;
+            if (data.is_done) {
+                button.classList.add('done');
+                button.textContent = '✓';
+                contentSpan.classList.add('done');
+            } else {
+                button.classList.remove('done');
+                button.textContent = '';
+                contentSpan.classList.remove('done');
+            }
+            
+            // Update header count
+            const countEl = document.querySelector('.page-header span');
+            if (countEl) {
+                countEl.textContent = `${data.done_count}/${data.total_count} done`;
+            }
+        }
+    } catch (error) {
+        console.error('Error toggling item:', error);
+    }
+}
+</script>
+{% endblock %}

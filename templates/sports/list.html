@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>⚽ Sports</h1>
+    <p>Quick links to sports scores, streams, and news.</p>
+</div>
+
+<!-- Add Sports Link -->
+<div class="card section">
+    <div class="card-header">
+        <h3>Add Link</h3>
+    </div>
+    <form method="POST" action="{% url 'sports_create' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <input type="text" name="title" class="input" placeholder="Link title (e.g., NBA Scores)" required>
+            <input type="url" name="url" class="input" placeholder="URL (e.g., https://espn.com/nba)" required>
+            <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+    </form>
+</div>
+
+<!-- Sports Links -->
+{% if links %}
+<div class="card-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+    {% for link in links %}
+    <a href="{{ link.url }}" target="_blank" rel="noopener" style="text-decoration: none; color: inherit;">
+        <div class="card animate-in" style="animation-delay: {{ forloop.counter0 }}0ms; cursor: pointer;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="sports-link-icon">🔗</div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 15px;">{{ link.title }}</div>
+                        <div style="font-size: 12px; color: var(--color-text-tertiary); margin-top: 2px; word-break: break-all;">
+                            {{ link.url|truncatechars:50 }}
+                        </div>
+                    </div>
+                </div>
+                <form method="POST" action="{% url 'sports_delete' link.id %}" style="display:inline;" 
+                      onclick="event.stopPropagation();">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm" 
+                            onclick="return confirm('Delete &quot;{{ link.title }}&quot;?')" 
+                            style="color: var(--color-danger); opacity: 0.5; font-size: 14px;">🗑</button>
+                </form>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">⚽</div>
+    <h3>No Links Yet</h3>
+    <p>Add your favorite sports links — scores, streams, news, or anything else.</p>
+</div>
+{% endif %}
+{% endblock %}

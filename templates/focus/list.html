@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🎯 Focus Today</h1>
+    <p>Build habits with 21-day tracking. Consistency is everything.</p>
+</div>
+
+<!-- Create New Focus Item -->
+<div class="card section">
+    <div class="card-header">
+        <h3>New Focus Item</h3>
+    </div>
+    <form method="POST" action="{% url 'focus_create' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <input type="text" name="title" class="input" placeholder="What do you want to focus on? (e.g., Exercise daily, Read 30 min...)" required autofocus>
+            <button type="submit" class="btn btn-primary">Create & Start 21 Days</button>
+        </div>
+    </form>
+</div>
+
+<!-- Focus Items List -->
+{% if items %}
+<div style="display: flex; flex-direction: column; gap: 24px;">
+    {% for item in items %}
+    <div class="card animate-in" style="animation-delay: {{ forloop.counter0 }}0ms">
+        <div class="card-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <h3>{{ item.title }}</h3>
+                {% if item.status == 'pending' %}
+                <span class="badge badge-pending">Active</span>
+                {% else %}
+                <span class="badge badge-completed">Completed</span>
+                {% endif %}
+            </div>
+            <div style="display: flex; gap: 8px;">
+                {% if item.status == 'pending' %}
+                <form method="POST" action="{% url 'focus_complete' item.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm" 
+                            onclick="return confirm('Complete this focus item? It will be saved to your history.')">
+                        ✓ Complete
+                    </button>
+                </form>
+                {% endif %}
+                <form method="POST" action="{% url 'focus_delete' item.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-secondary" 
+                            onclick="return confirm('Delete this focus item?')" style="color: var(--color-danger);">
+                        🗑
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 21-Day Check Grid -->
+        <div class="check-grid">
+            {% for check in item.checks.all %}
+            <button 
+                class="check-day {% if check.is_checked %}checked{% endif %}"
+                data-item-id="{{ item.id }}"
+                data-day="{{ check.day_number }}"
+                onclick="toggleDay(this, {{ item.id }}, {{ check.day_number }})"
+                title="Day {{ check.day_number }}{% if check.is_checked %} — Done!{% endif %}"
+            >
+                {{ check.day_number }}
+            </button>
+            {% endfor %}
+        </div>
+        
+        <!-- Progress -->
+        <div class="check-progress">
+            <span>{{ item.completion_percentage }}% complete</span>
+            <span>{{ item.checks.count }} days</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-bar-fill" style="width: {{ item.completion_percentage }}%"></div>
+        </div>
+        
+        <div style="margin-top: 12px; font-size: 12px; color: var(--color-text-tertiary);">
+            Started {{ item.created_at|date:"M d, Y" }}
+            {% if item.completed_at %} · Completed {{ item.completed_at|date:"M d, Y" }}{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">🎯</div>
+    <h3>Start Your First Focus</h3>
+    <p>Create a focus item above and begin your 21-day journey. Each day you check in builds momentum toward lasting change.</p>
+</div>
+{% endif %}
+
+{% csrf_token %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function toggleDay(button, itemId, dayNumber) {
+    try {
+        const response = await fetch(
+            `/focus/${itemId}/toggle-day/${dayNumber}/`,
+            {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/json',
+                },
+            }
+        );
+        const data = await response.json();
+        
+        if (data.success) {
+            if (data.is_checked) {
+                button.classList.add('checked');
+            } else {
+                button.classList.remove('checked');
+            }
+            
+            const card = button.closest('.card');
+            const progressFill = card.querySelector('.progress-bar-fill');
+            const progressText = card.querySelector('.check-progress span:first-child');
+            
+            if (progressFill) {
+                progressFill.style.width = data.completion_pct + '%';
+            }
+            if (progressText) {
+                progressText.textContent = data.completion_pct + '% complete';
+            }
+        }
+    } catch (error) {
+        console.error('Error toggling day:', error);
+    }
+}
+</script>
+{% endblock %}

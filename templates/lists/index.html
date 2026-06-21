@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 Lists</h1>
+    <p>Simple checklists for groceries, tasks, and more.</p>
+</div>
+
+<!-- Create New List -->
+<div class="card section">
+    <div class="card-header">
+        <h3>New List</h3>
+    </div>
+    <form method="POST" action="{% url 'list_create' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <input type="text" name="title" class="input" placeholder="List name (e.g., Grocery List, Weekend Tasks...)" required>
+            <button type="submit" class="btn btn-primary">Create List</button>
+        </div>
+    </form>
+</div>
+
+<!-- All Lists -->
+{% if lists %}
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+    {% for list in lists %}
+    <a href="{% url 'list_detail' list.id %}" style="text-decoration: none; color: inherit;">
+        <div class="card animate-in" style="animation-delay: {{ forloop.counter0 }}0ms; cursor: pointer; transition: all 0.2s ease;">
+            <div class="card-header">
+                <h3>{{ list.title }}</h3>
+                <span style="font-size: 24px;">→</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px; font-size: 14px; color: var(--color-text-secondary);">
+                <span>{{ list.item_count }} items</span>
+                {% if list.done_count > 0 %}
+                <span style="color: var(--color-success);">{{ list.done_count }} done</span>
+                {% endif %}
+            </div>
+            {% if list.item_count > 0 %}
+            <div class="progress-bar" style="margin-top: 12px;">
+                <div class="progress-bar-fill" style="width: {% widthratio list.done_count list.item_count 100 %}%"></div>
+            </div>
+            {% endif %}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">📋</div>
+    <h3>No Lists Yet</h3>
+    <p>Create your first list above to start organizing.</p>
+</div>
+{% endif %}
+{% endblock %}

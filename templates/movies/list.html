@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🎬 Movies</h1>
+    <p>Your personal movie watchlist and tracker.</p>
+</div>
+
+<!-- Add Movie -->
+<div class="card section">
+    <div class="card-header">
+        <h3>Add Movie</h3>
+    </div>
+    <form method="POST" action="{% url 'movie_add' %}">
+        {% csrf_token %}
+        <div class="form-row">
+            <input type="text" name="title" class="input" placeholder="Movie title..." required>
+            <input type="text" name="note" class="input" placeholder="Personal note (optional)">
+            <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+    </form>
+    <div style="margin-top: 12px; font-size: 12px; color: var(--color-text-tertiary);">
+        TMDB API integration available — set TMDB_API_KEY in settings.py for auto-fetch.
+    </div>
+</div>
+
+<!-- Movie of the Day Card -->
+<div class="card section tmdb-placeholder">
+    <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <h3>🍿 Movie of the Day</h3>
+            <p>Trending movie fetched from TMDB API</p>
+        </div>
+        <div style="font-size: 48px;">🎥</div>
+    </div>
+    <div class="tmdb-api-hook">
+        {% if tmdb_configured %}
+            ✅ TMDB API is configured — movie data will appear here.
+        {% else %}
+            ⚠️ Set TMDB_API_KEY in lifehub/settings.py to enable Movie of the Day.
+        {% endif %}
+    </div>
+</div>
+
+<!-- Movie List -->
+{% if movies %}
+<div style="display: flex; flex-direction: column; gap: 12px;">
+    {% for movie in movies %}
+    <div class="card animate-in" style="animation-delay: {{ forloop.counter0 }}0ms">
+        <div class="movie-card">
+            <div class="movie-poster">
+                {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+                {% else %}
+                🎬
+                {% endif %}
+            </div>
+            <div class="movie-info">
+                <div class="movie-title">{{ movie.title }}</div>
+                {% if movie.release_date %}
+                <div class="movie-meta">{{ movie.release_date }}{% if movie.vote_average %} · ⭐ {{ movie.vote_average }}{% endif %}</div>
+                {% endif %}
+                {% if movie.overview %}
+                <div class="movie-overview">{{ movie.overview|truncatechars:200 }}</div>
+                {% endif %}
+                {% if movie.note %}
+                <div style="margin-top: 8px; font-size: 13px; color: var(--color-text-secondary); font-style: italic;">
+                    📝 {{ movie.note }}
+                </div>
+                {% endif %}
+            </div>
+            <form method="POST" action="{% url 'movie_delete' movie.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm" 
+                        onclick="return confirm('Delete &quot;{{ movie.title }}&quot;?')" 
+                        style="color: var(--color-danger); opacity: 0.5;">🗑</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">🎬</div>
+    <h3>No Movies Yet</h3>
+    <p>Add movies to your personal collection. Future updates will include TMDB auto-lookup.</p>
+</div>
+{% endif %}
+{% endblock %}
